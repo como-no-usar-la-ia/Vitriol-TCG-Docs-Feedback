@@ -665,7 +665,7 @@
     localStorage.setItem(key, JSON.stringify(data));
 
     // Also build mailto fallback
-    const subject = encodeURIComponent('[MTCGApp Feedback] ' + data.name + ' — ' + data.overall_rating + ' estrella(s)');
+    const subject = encodeURIComponent('[MTCG-FB] ' + data.name + ' — ' + data.overall_rating + '/5 — NPS ' + (data.nps || '?'));
     const body = encodeURIComponent(
       'Feedback recibido: ' + data.timestamp + '\n\n' +
       'Nombre: ' + data.name + '\n' +
