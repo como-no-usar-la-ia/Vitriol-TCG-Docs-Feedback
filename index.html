@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback — Magic TCG Collection Manager</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --surface2:  #22263a;
+      --border:    #2e3250;
+      --accent:    #7c6af7;
+      --accent2:   #a78bfa;
+      --text:      #e8e9f0;
+      --muted:     #7c7f9c;
+      --success:   #34d399;
+      --error:     #f87171;
+      --gold:      #f59e0b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .header .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .header h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent2);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Form elements */
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      margin-top: -0.2rem;
+    }
+    .field {
+      margin-bottom: 1.4rem;
+    }
+    .field:last-child { margin-bottom: 0; }
+
+    input[type="text"],
+    input[type="email"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+      padding: 0.65rem 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      appearance: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 106, 247, 0.15);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237c7f9c' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.9rem center;
+      padding-right: 2.5rem;
+      cursor: pointer;
+    }
+    select option { background: var(--surface2); }
+
+    /* Stars */
+    .stars {
+      display: flex;
+      gap: 0.35rem;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+    }
+    .stars input { display: none; }
+    .stars label {
+      font-size: 1.8rem;
+      color: var(--border);
+      cursor: pointer;
+      margin: 0;
+      transition: color 0.15s, transform 0.1s;
+      user-select: none;
+    }
+    .stars input:checked ~ label,
+    .stars label:hover,
+    .stars label:hover ~ label {
+      color: var(--gold);
+    }
+    .stars label:active { transform: scale(1.2); }
+
+    /* Feature ratings */
+    .feature-grid {
+      display: grid;
+      gap: 0.9rem;
+    }
+    .feature-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+    }
+    .feature-row span {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .mini-stars {
+      display: flex;
+      flex-direction: row-reverse;
+      gap: 0.2rem;
+    }
+    .mini-stars input { display: none; }
+    .mini-stars label {
+      font-size: 1.1rem;
+      color: var(--border);
+      cursor: pointer;
+      margin: 0;
+      transition: color 0.15s;
+    }
+    .mini-stars input:checked ~ label,
+    .mini-stars label:hover,
+    .mini-stars label:hover ~ label {
+      color: var(--gold);
+    }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .chips input { display: none; }
+    .chips label {
+      display: inline-block;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      margin: 0;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .chips input:checked + label {
+      background: rgba(124, 106, 247, 0.15);
+      border-color: var(--accent);
+      color: var(--accent2);
+      font-weight: 600;
+    }
+    .chips label:hover {
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    /* NPS */
+    .nps-row {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .nps-row input { display: none; }
+    .nps-row label {
+      width: 2.6rem;
+      height: 2.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      margin: 0;
+      transition: all 0.15s;
+    }
+    .nps-row input:checked + label {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .nps-row label:hover { border-color: var(--accent2); color: var(--text); }
+    .nps-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.4rem;
+    }
+    .nps-labels span { font-size: 0.72rem; color: var(--muted); }
+
+    /* Bug section */
+    .bug-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .bug-toggle input { display: none; }
+    .toggle-track {
+      width: 42px;
+      height: 24px;
+      background: var(--border);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .bug-toggle input:checked ~ .toggle-track { background: var(--accent); }
+    .bug-toggle input:checked ~ .toggle-track .toggle-thumb { transform: translateX(18px); }
+    .bug-toggle span { font-size: 0.88rem; color: var(--text); }
+
+    #bug-details { display: none; margin-top: 1rem; }
+    #bug-details.visible { display: block; }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 0.5rem;
+    }
+    .submit-btn:hover { opacity: 0.92; }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Success */
+    #success {
+      display: none;
+      text-align: center;
+      padding: 3rem 1.5rem;
+    }
+    #success.visible { display: block; }
+    .success-icon {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+    }
+    #success h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--success);
+    }
+    #success p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Required mark */
+    .req { color: var(--error); margin-left: 2px; }
+
+    /* Error state */
+    .field-error {
+      font-size: 0.78rem;
+      color: var(--error);
+      margin-top: 0.35rem;
+      display: none;
+    }
+    .field.invalid input,
+    .field.invalid textarea,
+    .field.invalid select {
+      border-color: var(--error);
+    }
+    .field.invalid .field-error { display: block; }
+
+    @media (max-width: 480px) {
+      .header h1 { font-size: 1.5rem; }
+      .card { padding: 1.25rem; }
+      .nps-row label { width: 2.2rem; height: 2.2rem; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Beta — Feedback</div>
+    <h1>Magic TCG<br><span>Collection Manager</span></h1>
+    <p>Tus comentarios nos ayudan a mejorar la app.<br>Tarda menos de 3 minutos.</p>
+  </div>
+
+  <form id="feedback-form" novalidate>
+
+    <!-- 1. Identificación (opcional) -->
+    <div class="card">
+      <div class="card-title">Identificación</div>
+
+      <div class="field">
+        <label for="name">Nombre o alias</label>
+        <div class="hint">Opcional — para saber quién nos responde</div>
+        <input type="text" id="name" name="name" placeholder="ej. Juan, @usuario..." autocomplete="name" />
+      </div>
+
+      <div class="field">
+        <label for="device">Dispositivo</label>
+        <input type="text" id="device" name="device" placeholder="ej. Samsung Galaxy S22, Pixel 7..." />
+      </div>
+
+      <div class="field">
+        <label for="experience">Experiencia con Magic</label>
+        <select id="experience" name="experience">
+          <option value="" disabled selected>Seleccioná una opción</option>
+          <option value="beginner">Soy nuevo / recién empiezo</option>
+          <option value="casual">Juego casual (FNM, con amigos)</option>
+          <option value="competitive">Competitivo (torneos, PPTQ, etc.)</option>
+          <option value="collector">Principalmente coleccionista</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 2. Puntuación general -->
+    <div class="card">
+      <div class="card-title">Experiencia general</div>
+
+      <div class="field">
+        <label>¿Cómo calificarías la app en general? <span class="req">*</span></label>
+        <div class="stars">
+          <input type="radio" id="s5" name="overall_rating" value="5" required />
+          <label for="s5" title="5 - Excelente">&#9733;</label>
+          <input type="radio" id="s4" name="overall_rating" value="4" />
+          <label for="s4" title="4 - Muy buena">&#9733;</label>
+          <input type="radio" id="s3" name="overall_rating" value="3" />
+          <label for="s3" title="3 - Regular">&#9733;</label>
+          <input type="radio" id="s2" name="overall_rating" value="2" />
+          <label for="s2" title="2 - Mala">&#9733;</label>
+          <input type="radio" id="s1" name="overall_rating" value="1" />
+          <label for="s1" title="1 - Muy mala">&#9733;</label>
+        </div>
+        <div class="field-error" id="rating-error">Por favor seleccioná una puntuación.</div>
+      </div>
+    </div>
+
+    <!-- 3. Funcionalidades -->
+    <div class="card">
+      <div class="card-title">Funcionalidades</div>
+      <div class="hint" style="margin-bottom:1rem;">Calificá cada área de la app (1 = mala, 5 = excelente)</div>
+
+      <div class="feature-grid">
+
+        <div class="feature-row">
+          <span>Escaneo de cartas (OCR)</span>
+          <div class="mini-stars">
+            <input type="radio" id="ocr5" name="rating_ocr" value="5"><label for="ocr5">&#9733;</label>
+            <input type="radio" id="ocr4" name="rating_ocr" value="4"><label for="ocr4">&#9733;</label>
+            <input type="radio" id="ocr3" name="rating_ocr" value="3"><label for="ocr3">&#9733;</label>
+            <input type="radio" id="ocr2" name="rating_ocr" value="2"><label for="ocr2">&#9733;</label>
+            <input type="radio" id="ocr1" name="rating_ocr" value="1"><label for="ocr1">&#9733;</label>
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <span>Búsqueda de cartas</span>
+          <div class="mini-stars">
+            <input type="radio" id="search5" name="rating_search" value="5"><label for="search5">&#9733;</label>
+            <input type="radio" id="search4" name="rating_search" value="4"><label for="search4">&#9733;</label>
+            <input type="radio" id="search3" name="rating_search" value="3"><label for="search3">&#9733;</label>
+            <input type="radio" id="search2" name="rating_search" value="2"><label for="search2">&#9733;</label>
+            <input type="radio" id="search1" name="rating_search" value="1"><label for="search1">&#9733;</label>
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <span>Gestión de colección</span>
+          <div class="mini-stars">
+            <input type="radio" id="col5" name="rating_collection" value="5"><label for="col5">&#9733;</label>
+            <input type="radio" id="col4" name="rating_collection" value="4"><label for="col4">&#9733;</label>
+            <input type="radio" id="col3" name="rating_collection" value="3"><label for="col3">&#9733;</label>
+            <input type="radio" id="col2" name="rating_collection" value="2"><label for="col2">&#9733;</label>
+            <input type="radio" id="col1" name="rating_collection" value="1"><label for="col1">&#9733;</label>
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <span>Constructor de mazos</span>
+          <div class="mini-stars">
+            <input type="radio" id="deck5" name="rating_deck" value="5"><label for="deck5">&#9733;</label>
+            <input type="radio" id="deck4" name="rating_deck" value="4"><label for="deck4">&#9733;</label>
+            <input type="radio" id="deck3" name="rating_deck" value="3"><label for="deck3">&#9733;</label>
+            <input type="radio" id="deck2" name="rating_deck" value="2"><label for="deck2">&#9733;</label>
+            <input type="radio" id="deck1" name="rating_deck" value="1"><label for="deck1">&#9733;</label>
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <span>Interfaz y navegación</span>
+          <div class="mini-stars">
+            <input type="radio" id="ui5" name="rating_ui" value="5"><label for="ui5">&#9733;</label>
+            <input type="radio" id="ui4" name="rating_ui" value="4"><label for="ui4">&#9733;</label>
+            <input type="radio" id="ui3" name="rating_ui" value="3"><label for="ui3">&#9733;</label>
+            <input type="radio" id="ui2" name="rating_ui" value="2"><label for="ui2">&#9733;</label>
+            <input type="radio" id="ui1" name="rating_ui" value="1"><label for="ui1">&#9733;</label>
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <span>Velocidad / rendimiento</span>
+          <div class="mini-stars">
+            <input type="radio" id="perf5" name="rating_performance" value="5"><label for="perf5">&#9733;</label>
+            <input type="radio" id="perf4" name="rating_performance" value="4"><label for="perf4">&#9733;</label>
+            <input type="radio" id="perf3" name="rating_performance" value="3"><label for="perf3">&#9733;</label>
+            <input type="radio" id="perf2" name="rating_performance" value="2"><label for="perf2">&#9733;</label>
+            <input type="radio" id="perf1" name="rating_performance" value="1"><label for="perf1">&#9733;</label>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 4. Lo que más / menos gustó -->
+    <div class="card">
+      <div class="card-title">Qué te gustó</div>
+
+      <div class="field">
+        <label>¿Qué funcionalidades usaste más?</label>
+        <div class="chips">
+          <input type="checkbox" id="f-ocr" name="used_features" value="ocr"><label for="f-ocr">Escaneo OCR</label>
+          <input type="checkbox" id="f-search" name="used_features" value="search"><label for="f-search">Búsqueda</label>
+          <input type="checkbox" id="f-collection" name="used_features" value="collection"><label for="f-collection">Colección</label>
+          <input type="checkbox" id="f-locations" name="used_features" value="locations"><label for="f-locations">Contenedores</label>
+          <input type="checkbox" id="f-decks" name="used_features" value="decks"><label for="f-decks">Mazos</label>
+          <input type="checkbox" id="f-deck-validate" name="used_features" value="deck_validate"><label for="f-deck-validate">Validar mazo</label>
+          <input type="checkbox" id="f-deck-suggest" name="used_features" value="deck_suggest"><label for="f-deck-suggest">Sugerencias de mazo</label>
+          <input type="checkbox" id="f-semantic" name="used_features" value="semantic"><label for="f-semantic">Búsqueda semántica</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="liked">¿Qué fue lo que más te gustó?</label>
+        <textarea id="liked" name="liked" placeholder="Contanos qué te pareció bien..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="disliked">¿Qué fue lo que menos te gustó o qué mejorarías?</label>
+        <textarea id="disliked" name="disliked" placeholder="Contanos qué faltó o qué cambiarías..."></textarea>
+      </div>
+    </div>
+
+    <!-- 5. Bugs -->
+    <div class="card">
+      <div class="card-title">Problemas encontrados</div>
+
+      <div class="field">
+        <label class="bug-toggle">
+          <input type="checkbox" id="found-bugs" name="found_bugs" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span>Encontré algún problema o bug</span>
+        </label>
+
+        <div id="bug-details">
+          <div class="field">
+            <label for="bug-description">Describí el problema</label>
+            <div class="hint">¿Qué hiciste? ¿Qué esperabas que pasara? ¿Qué pasó?</div>
+            <textarea id="bug-description" name="bug_description" placeholder="ej. Cuando escaneo cartas antiguas el OCR no las reconoce correctamente..."></textarea>
+          </div>
+          <div class="field">
+            <label for="bug-frequency">¿Con qué frecuencia ocurre?</label>
+            <select id="bug-frequency" name="bug_frequency">
+              <option value="" disabled selected>Seleccioná</option>
+              <option value="always">Siempre</option>
+              <option value="often">A menudo</option>
+              <option value="sometimes">A veces</option>
+              <option value="once">Solo ocurrió una vez</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. NPS -->
+    <div class="card">
+      <div class="card-title">Recomendación</div>
+
+      <div class="field">
+        <label>¿Qué tan probable es que recomiendes esta app a otro jugador de Magic?</label>
+        <div class="hint">0 = Nada probable &nbsp;·&nbsp; 10 = Muy probable</div>
+        <div class="nps-row">
+          <input type="radio" id="nps0" name="nps" value="0"><label for="nps0">0</label>
+          <input type="radio" id="nps1" name="nps" value="1"><label for="nps1">1</label>
+          <input type="radio" id="nps2" name="nps" value="2"><label for="nps2">2</label>
+          <input type="radio" id="nps3" name="nps" value="3"><label for="nps3">3</label>
+          <input type="radio" id="nps4" name="nps" value="4"><label for="nps4">4</label>
+          <input type="radio" id="nps5" name="nps" value="5"><label for="nps5">5</label>
+          <input type="radio" id="nps6" name="nps" value="6"><label for="nps6">6</label>
+          <input type="radio" id="nps7" name="nps" value="7"><label for="nps7">7</label>
+          <input type="radio" id="nps8" name="nps" value="8"><label for="nps8">8</label>
+          <input type="radio" id="nps9" name="nps" value="9"><label for="nps9">9</label>
+          <input type="radio" id="nps10" name="nps" value="10"><label for="nps10">10</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="next-feature">¿Qué funcionalidad te gustaría ver en la próxima versión?</label>
+        <textarea id="next-feature" name="next_feature" placeholder="ej. Soporte para Pokémon TCG, precio de cartas en tiempo real, modo offline..."></textarea>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label for="extra">¿Algo más que quieras contarnos?</label>
+        <textarea id="extra" name="extra" placeholder="Comentarios libres..."></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submit-btn">Enviar feedback</button>
+
+  </form>
+
+  <!-- Success -->
+  <div id="success">
+    <div class="success-icon">&#10003;</div>
+    <h2>Gracias por tu feedback!</h2>
+    <p>Tus respuestas nos ayudan a hacer la app cada vez mejor.<br>Lo revisamos con mucho cuidado.</p>
+  </div>
+
+</div>
+
+<script>
+  // Toggle bug details
+  document.getElementById('found-bugs').addEventListener('change', function () {
+    const details = document.getElementById('bug-details');
+    details.classList.toggle('visible', this.checked);
+  });
+
+  // Form submission
+  document.getElementById('feedback-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    // Validate required: overall rating
+    const rating = document.querySelector('input[name="overall_rating"]:checked');
+    const ratingError = document.getElementById('rating-error');
+    if (!rating) {
+      ratingError.style.display = 'block';
+      document.querySelector('.stars').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    ratingError.style.display = 'none';
+
+    // Collect data
+    const form = e.target;
+    const data = {
+      timestamp: new Date().toISOString(),
+      name: form.name.value || '(anónimo)',
+      device: form.device.value || '',
+      experience: form.experience.value || '',
+      overall_rating: rating.value,
+      ratings: {
+        ocr:         (document.querySelector('input[name="rating_ocr"]:checked') || {}).value || '',
+        search:      (document.querySelector('input[name="rating_search"]:checked') || {}).value || '',
+        collection:  (document.querySelector('input[name="rating_collection"]:checked') || {}).value || '',
+        deck:        (document.querySelector('input[name="rating_deck"]:checked') || {}).value || '',
+        ui:          (document.querySelector('input[name="rating_ui"]:checked') || {}).value || '',
+        performance: (document.querySelector('input[name="rating_performance"]:checked') || {}).value || '',
+      },
+      used_features: [...document.querySelectorAll('input[name="used_features"]:checked')].map(el => el.value),
+      liked:        form.liked.value || '',
+      disliked:     form.disliked.value || '',
+      found_bugs:   form.found_bugs.checked,
+      bug_description: form.bug_description ? form.bug_description.value : '',
+      bug_frequency:   form.bug_frequency ? form.bug_frequency.value : '',
+      nps:          (document.querySelector('input[name="nps"]:checked') || {}).value || '',
+      next_feature: form.next_feature.value || '',
+      extra:        form.extra.value || '',
+    };
+
+    // Save to localStorage
+    const key = 'mtcg_feedback_' + Date.now();
+    localStorage.setItem(key, JSON.stringify(data));
+
+    // Also build mailto fallback
+    const subject = encodeURIComponent('[MTCGApp Feedback] ' + data.name + ' — ' + data.overall_rating + ' estrella(s)');
+    const body = encodeURIComponent(
+      'Feedback recibido: ' + data.timestamp + '\n\n' +
+      'Nombre: ' + data.name + '\n' +
+      'Dispositivo: ' + data.device + '\n' +
+      'Experiencia: ' + data.experience + '\n' +
+      'Puntuación general: ' + data.overall_rating + '/5\n' +
+      'NPS: ' + data.nps + '/10\n\n' +
+      'Lo que más gustó:\n' + data.liked + '\n\n' +
+      'Lo que menos gustó:\n' + data.disliked + '\n\n' +
+      'Bugs: ' + (data.found_bugs ? data.bug_description : 'No reportó') + '\n\n' +
+      'Próxima feature: ' + data.next_feature + '\n\n' +
+      'Extra: ' + data.extra
+    );
+
+    // Try to open mail client — no-op if blocked
+    try {
+      window.location.href = 'mailto:TU_EMAIL_AQUI?subject=' + subject + '&body=' + body;
+    } catch (_) {}
+
+    // Show success
+    setTimeout(() => {
+      document.getElementById('feedback-form').style.display = 'none';
+      const success = document.getElementById('success');
+      success.classList.add('visible');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 400);
+  });
+</script>
+</body>
+</html>
